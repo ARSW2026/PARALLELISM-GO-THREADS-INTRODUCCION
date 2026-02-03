@@ -23,7 +23,7 @@ func mainThread() {
 
 func main() {
 	numServers := 10
-	ipsPerServer := 9_000_000
+	ipsPerServer := 100_000
 
 	fmt.Println("Creando DataSource...")
 	start := time.Now()
@@ -32,7 +32,8 @@ func main() {
 
 	testIP := "8.8.8.8"
 
-	repetitions := 50_000
+	repetitions := 1000
+	workers := []int{200, 500}
 
 	// ================= SECUENCIAL =================
 	fmt.Println("\n=== SECUENCIAL ===")
@@ -44,11 +45,15 @@ func main() {
 
 	// ================= CONCURRENTE =================
 	fmt.Println("\n=== CONCURRENTE ===")
-	start = time.Now()
-	for i := 0; i < repetitions; i++ {
-		ds.IsBlackListedConcurrent(testIP)
+	for _, w := range workers {
+		start = time.Now()
+		for i := 0; i < repetitions; i++ {
+			ds.IsBlackListedConcurrentN(testIP, w)
+		}
+		elapsedCon := time.Since(start)
+		fmt.Printf("Workers %d -> total %v, avg %d µs\n",
+			w, elapsedCon, elapsedCon.Microseconds()/int64(repetitions))
 	}
-	elapsedCon := time.Since(start)
 
 	// ================= RESULTADOS =================
 	fmt.Println("\n=== RESULTADOS ===")
@@ -57,8 +62,4 @@ func main() {
 	fmt.Println("Secuencial total:  ", elapsedSeq)
 	fmt.Println("Secuencial promedio:",
 		elapsedSeq.Microseconds()/int64(repetitions), "µs")
-
-	fmt.Println("Concurrente total:", elapsedCon)
-	fmt.Println("Concurrente promedio:",
-		elapsedCon.Microseconds()/int64(repetitions), "µs")
 }
